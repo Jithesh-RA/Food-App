@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriCraft AI - Personalized Diet Planner</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-zinc-100 text-zinc-900 min-h-screen font-sans antialiased selection:bg-orange-200">
+
+    <header class="bg-white border-b border-zinc-200 sticky top-0 z-50 shadow-xs">
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">🍳</span>
+                <h1 class="text-xl font-bold tracking-tight text-zinc-900">NutriCraft AI</h1>
+            </div>
+            
+            <div class="flex items-center gap-3 bg-zinc-50 border border-zinc-200 px-4 py-2 rounded-full shadow-xs">
+                <span class="text-lg">🔥</span>
+                <div class="text-left">
+                    <p class="text-[10px] text-zinc-400 font-bold uppercase tracking-wider leading-none">Goal Streak</p>
+                    <p class="text-sm font-black text-amber-600"><span id="streak-count">0</span> Days</p>
+                </div>
+                <div id="badge-container" class="ml-1 border-l border-zinc-200 pl-3 hidden">
+                    <span id="reward-badge" class="text-[11px] bg-amber-600 text-white px-2.5 py-0.5 rounded-full font-bold shadow-xs"></span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-6 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        
+        <section class="lg:col-span-4 space-y-6">
+            <div class="bg-white border border-zinc-200 rounded-3xl p-6 shadow-xs">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-full bg-orange-100 flex items-center justify-center text-xl font-bold text-orange-600 shadow-inner">
+                        👤
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-zinc-900 leading-none mb-1">Plan Crafting Chef</h2>
+                        <p class="text-xs text-zinc-400 font-medium">Configure profile variables</p>
+                    </div>
+                </div>
+
+                <hr class="border-zinc-100 my-4" />
+
+                <form id="unified-plan-form" onsubmit="generateUnifiedPlan(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Lifestyle Persona</label>
+                        <select id="persona" class="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-3.5 text-sm text-zinc-800 font-medium focus:outline-none focus:border-zinc-900 transition-colors cursor-pointer">
+                            <option value="Gym/Hypertrophy">Gym/Hypertrophy</option>
+                            <option value="Powerlifting">Powerlifting</option>
+                            <option value="Sports/Cardio">Sports/Cardio</option>
+                            <option value="Dormant/Sedentary">Dormant/Sedentary</option>
+                            <option value="Type 2 Diabetes Control">Medical Condition (Type 2 Diabetes)</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Cuisine Preferences</label>
+                        <select id="cuisine" class="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-3.5 text-sm text-zinc-800 font-medium focus:outline-none focus:border-zinc-900 transition-colors cursor-pointer">
+                            <option value="Standard American">Standard American</option>
+                            <option value="Tex-Mex">Tex-Mex</option>
+                            <option value="Mediterranean">Mediterranean</option>
+                            <option value="Italian">Italian</option>
+                            <option value="Asian-American">Asian-American</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Effort Tolerance</label>
+                        <select id="effort" class="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-3.5 text-sm text-zinc-800 font-medium focus:outline-none focus:border-zinc-900 transition-colors cursor-pointer">
+                            <option value="Low (under 15 mins/no-cook)">Low (Under 15 mins)</option>
+                            <option value="Medium (30 mins)">Medium (30 mins)</option>
+                            <option value="High (Meal prep/Complex)">High (Full Prep)</option>
+                        </select>
+                    </div>
+
+                    <div class="border-t border-zinc-100 pt-3">
+                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Pantry Ingredients (Optional)</label>
+                        <input type="text" id="ingredients-text" placeholder="e.g., oats, chicken breast, eggs" class="w-full bg-zinc-50 border border-zinc-200 rounded-2xl px-4 py-3 text-sm text-zinc-800 placeholder-zinc-400 font-medium focus:outline-none focus:border-zinc-900 transition-colors mb-3">
+                        
+                        <label class="block text-xs font-bold text-zinc-400 uppercase tracking-wider mb-2">Snapshot Fridge/Pantry (Optional)</label>
+                        <div class="border border-dashed border-zinc-300 bg-zinc-50 rounded-2xl p-3 text-center relative hover:bg-zinc-100 transition-colors cursor-pointer">
+                            <input type="file" id="pantry-image" accept="image/*" class="w-full h-full cursor-pointer text-xs text-zinc-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-[11px] file:font-bold file:bg-zinc-900 file:text-white transition">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full mt-2 bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm py-4 px-4 rounded-2xl transition duration-200 shadow-md tracking-wide cursor-pointer">
+                        Generate Target NutriPlan
+                    </button>
+                </form>
+            </div>
+
+            <div class="bg-white border border-zinc-200 rounded-3xl p-6 shadow-xs">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xl">🧠</span>
+                    <h3 class="text-sm font-bold text-zinc-900">Train AI Object Reference</h3>
+                </div>
+                <p class="text-zinc-400 text-xs mb-4">Unrecognized image details? Feed it explicitly labeled item snapshots to lock recognition memory profiles.</p>
+                
+                <form id="training-form" onsubmit="submitTrainingAsset(event)" class="space-y-3">
+                    <div>
+                        <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Exact Item Label</label>
+                        <input type="text" id="train-name" placeholder="e.g., Organic Whey Protein" required class="w-full bg-zinc-50 border border-zinc-200 rounded-xl px-3 py-2 text-xs text-zinc-800 focus:outline-none focus:border-zinc-900">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] font-bold text-zinc-400 uppercase tracking-wider mb-1">Target Object File</label>
+                        <input type="file" id="train-file" accept="image/*" required class="w-full text-xs text-zinc-500 file:mr-2 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-bold file:bg-zinc-900 file:text-white">
+                    </div>
+                    <button type="submit" class="w-full bg-zinc-900 hover:bg-zinc-800 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition">
+                        Map To System Memory
+                    </button>
+                    <p id="train-status" class="text-[11px] font-bold mt-1 text-emerald-600 hidden"></p>
+                </form>
+            </div>
+            
+            <div class="bg-white border border-zinc-200 rounded-3xl p-6 shadow-xs">
+                <h3 class="text-xs font-bold text-zinc-400 uppercase tracking-wider mb-4">Top community cooks</h3>
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-zinc-100 flex items-center justify-center text-sm">🥑</div>
+                            <div>
+                                <p class="text-sm font-bold text-zinc-900 leading-none mb-0.5">Alex Softin</p>
+                                <p class="text-[11px] text-zinc-400">@soft</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full">🔥 1869</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-full bg-zinc-100 flex items-center justify-center text-sm">🥦</div>
+                            <div>
+                                <p class="text-sm font-bold text-zinc-900 leading-none mb-0.5">Dvan Silver</p>
+                                <p class="text-[11px] text-zinc-400">@silver</p>
+                            </div>
+                        </div>
+                        <span class="text-xs font-bold text-zinc-500 bg-zinc-100 px-2.5 py-1 rounded-full">🔥 862</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-4 space-y-6">
+            <div class="bg-white border border-zinc-200 rounded-3xl p-6 shadow-xs min-h-[300px]">
+                <h2 class="text-sm font-bold text-zinc-400 uppercase tracking-wider mb-3">
+                    📋 AI Estimated Blueprint
+                </h2>
+                
+                <div id="goal-output" class="space-y-6 hidden">
+                    <div class="relative w-full max-w-[180px] mx-auto py-2">
+                        <canvas id="macroChart"></canvas>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-zinc-50 p-2.5 rounded-2xl border border-zinc-200">
+                            <span class="block text-emerald-600 font-extrabold text-sm" id="out-p">-</span>
+                            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Protein</span>
+                        </div>
+                        <div class="bg-zinc-50 p-2.5 rounded-2xl border border-zinc-200">
+                            <span class="block text-cyan-600 font-extrabold text-sm" id="out-c">-</span>
+                            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Carbs</span>
+                        </div>
+                        <div class="bg-zinc-50 p-2.5 rounded-2xl border border-zinc-200">
+                            <span class="block text-amber-600 font-extrabold text-sm" id="out-f">-</span>
+                            <span class="text-[10px] font-bold text-zinc-400 uppercase tracking-wider">Fats</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-4 border-t border-zinc-100 pt-4 text-xs">
+                        <div class="bg-zinc-50 p-3.5 rounded-2xl border border-zinc-100 relative overflow-hidden">
+                            <span class="absolute top-0 left-0 h-full w-1 bg-amber-500"></span>
+                            <h4 class="font-extrabold text-zinc-700 uppercase tracking-wider text-[10px] mb-1">🍳 Breakfast Recommendation</h4>
+                            <p id="out-b" class="text-zinc-500 font-medium leading-relaxed"></p>
+                        </div>
+                        <div class="bg-zinc-50 p-3.5 rounded-2xl border border-zinc-100 relative overflow-hidden">
+                            <span class="absolute top-0 left-0 h-full w-1 bg-emerald-500"></span>
+                            <h4 class="font-extrabold text-zinc-700 uppercase tracking-wider text-[10px] mb-1">🥗 Lunch Recommendation</h4>
+                            <p id="out-l" class="text-zinc-500 font-medium leading-relaxed"></p>
+                        </div>
+                        <div class="bg-zinc-50 p-3.5 rounded-2xl border border-zinc-100 relative overflow-hidden">
+                            <span class="absolute top-0 left-0 h-full w-1 bg-blue-500"></span>
+                            <h4 class="font-extrabold text-zinc-700 uppercase tracking-wider text-[10px] mb-1">🍗 Dinner Recommendation</h4>
+                            <p id="out-d" class="text-zinc-500 font-medium leading-relaxed"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="goal-placeholder" class="text-center py-12 text-zinc-400 space-y-2">
+                    <span class="text-4xl block">📊</span>
+                    <p class="text-xs font-semibold">Your dynamic nutritional blueprints and premium diet macros chart visualizations will appear here.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="lg:col-span-4 space-y-6">
+            <div id="pantry-feedback-card" class="bg-white border border-zinc-200 rounded-3xl p-6 shadow-xs hidden">
+                <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xl">📊</span>
+                    <h2 class="text-base font-bold text-zinc-900">Pantry Breakdown Feedback</h2>
+                </div>
+                <p class="text-zinc-400 text-xs mb-4">Real-time analysis detailing items that align or conflict with target constraints.</p>
+                
+                <div id="ingredient-analysis-list" class="space-y-3 max-h-[320px] overflow-y-auto pr-1">
+                    </div>
+            </div>
+
+            <div id="pantry-output" class="hidden bg-white border border-zinc-200 rounded-3xl p-6 shadow-xs space-y-4">
+                <div id="grocery-link-section" class="hidden">
+                    <h4 class="text-[10px] font-bold text-orange-600 uppercase tracking-wider mb-3 flex items-center gap-1">
+                        <span>🛒</span> Digital Cart Matcher:
+                    </h4>
+                    <div id="ingredients-button-grid" class="flex flex-col gap-2"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        let macroChartInstance = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            updateStreakDisplay();
+        });
+
+        function updateStreakDisplay() {
+            let currentStreak = parseInt(localStorage.getItem("nutriStreak")) || 0;
+            document.getElementById("streak-count").innerText = currentStreak;
+            
+            const badgeContainer = document.getElementById("badge-container");
+            const rewardBadge = document.getElementById("reward-badge");
+
+            if (currentStreak >= 7) {
+                badgeContainer.classList.remove("hidden");
+                rewardBadge.innerText = "🏆 Elite Chef";
+            } else if (currentStreak >= 3) {
+                badgeContainer.classList.remove("hidden");
+                rewardBadge.innerText = "⭐ Health Hero";
+            } else {
+                badgeContainer.classList.add("hidden");
+            }
+        }
+
+        function incrementStreak() {
+            let currentStreak = parseInt(localStorage.getItem("nutriStreak")) || 0;
+            currentStreak += 1;
+            localStorage.setItem("nutriStreak", currentStreak);
+            updateStreakDisplay();
+        }
+
+        function parseMealData(meal) {
+            if (!meal) return "No plan provided.";
+            if (typeof meal === 'string') return meal;
+            if (typeof meal === 'object') {
+                if (meal.description) return meal.description;
+                if (meal.meal) return meal.meal;
+                return Object.entries(meal).map(([k, v]) => `${k.toUpperCase()}: ${v}`).join(' | ');
+            }
+            return String(meal);
+        }
+
+        async function generateUnifiedPlan(event) {
+            event.preventDefault();
+            
+            const outDiv = document.getElementById('goal-output');
+            const placeholderDiv = document.getElementById('goal-placeholder');
+            const feedbackCard = document.getElementById('pantry-feedback-card');
+            const analysisList = document.getElementById('ingredient-analysis-list');
+            const pantryOutput = document.getElementById('pantry-output');
+            const linkSection = document.getElementById('grocery-link-section');
+            const buttonGrid = document.getElementById('ingredients-button-grid');
+            
+            if(placeholderDiv) placeholderDiv.classList.add('hidden');
+            outDiv.classList.remove('hidden');
+            pantryOutput.classList.remove('hidden');
+            
+            document.getElementById('out-p').innerText = "⏳";
+            document.getElementById('out-c').innerText = "⏳";
+            document.getElementById('out-f').innerText = "⏳";
+            document.getElementById('out-b').innerText = "Processing unified vectors...";
+            document.getElementById('out-l').innerText = "Processing unified vectors...";
+            document.getElementById('out-d').innerText = "Processing unified vectors...";
+            
+            feedbackCard.classList.add('hidden');
+            analysisList.innerHTML = "";
+            linkSection.classList.add('hidden');
+            buttonGrid.innerHTML = "";
+
+            const formData = new FormData();
+            formData.append('persona', document.getElementById('persona').value);
+            formData.append('cuisine', document.getElementById('cuisine').value);
+            formData.append('effort', document.getElementById('effort').value);
+            formData.append('ingredients', document.getElementById('ingredients-text').value);
+            
+            const fileInput = document.getElementById('pantry-image');
+            if(fileInput.files[0]) {
+                formData.append('pantry_image', fileInput.files[0]);
+            }
+
+            try {
+                const response = await fetch('/api/generate-plan', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+
+                if (data.error) {
+                    alert(data.error);
+                    return;
+                }
+
+                // Render out structural values
+                document.getElementById('out-p').innerText = data.macros.protein;
+                document.getElementById('out-c').innerText = data.macros.carbs;
+                document.getElementById('out-f').innerText = data.macros.fats;
+                
+                document.getElementById('out-b').innerText = parseMealData(data.menu.breakfast);
+                document.getElementById('out-l').innerText = parseMealData(data.menu.lunch);
+                document.getElementById('out-d').innerText = parseMealData(data.menu.dinner);
+
+                // Update Chart Graphic Data Sets
+                const proteinNum = parseInt(data.macros.protein) || 0;
+                const carbsNum = parseInt(data.macros.carbs) || 0;
+                const fatsNum = parseInt(data.macros.fats) || 0;
+                renderMacroChart(proteinNum, carbsNum, fatsNum);
+
+                // Handle Ingredient Analysis Feedback Mapping
+                if (data.ingredient_analysis && data.ingredient_analysis.length > 0) {
+                    feedbackCard.classList.remove('hidden');
+                    data.ingredient_analysis.forEach(item => {
+                        const row = document.createElement('div');
+                        row.className = `p-3 rounded-2xl border text-xs leading-normal ${item.status === 'good' ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'}`;
+                        
+                        const head = document.createElement('div');
+                        head.className = "flex items-center gap-1.5 font-bold mb-1";
+                        head.innerHTML = item.status === 'good' 
+                            ? `<span class="text-emerald-700">✅ ${item.name}</span> <span class="bg-emerald-600 text-white text-[9px] px-1.5 py-0.2 rounded-md uppercase">Good</span>`
+                            : `<span class="text-rose-700">❌ ${item.name}</span> <span class="bg-rose-600 text-white text-[9px] px-1.5 py-0.2 rounded-md uppercase">Bad</span>`;
+                        
+                        const text = document.createElement('p');
+                        text.className = "text-zinc-600 font-medium";
+                        text.innerText = item.reason;
+                        
+                        row.appendChild(head);
+                        row.appendChild(text);
+                        analysisList.appendChild(row);
+                    });
+                }
+
+                // Append Digital Marketplace Links
+                if (data.shopping_list && data.shopping_list.length > 0) {
+                    linkSection.classList.remove('hidden');
+                    data.shopping_list.forEach(item => {
+                        const itemRow = document.createElement('div');
+                        itemRow.className = "flex items-center justify-between p-2.5 bg-zinc-50 rounded-xl border border-zinc-200 text-xs gap-2";
+                        
+                        const nameLabel = document.createElement('span');
+                        nameLabel.className = "font-bold text-zinc-700 capitalize";
+                        nameLabel.innerText = item;
+                        
+                        const btnGroup = document.createElement('div');
+                        btnGroup.className = "flex gap-1.5";
+                        
+                        const walmartLink = document.createElement('a');
+                        walmartLink.href = `https://www.walmart.com/search?q=${encodeURIComponent(item)}`;
+                        walmartLink.target = "_blank";
+                        walmartLink.className = "bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg text-[10px] font-bold transition shadow-xs";
+                        walmartLink.innerText = "Walmart 🛒";
+
+                        const instacartLink = document.createElement('a');
+                        instacartLink.href = `https://www.instacart.com/store/s?k=${encodeURIComponent(item)}`;
+                        instacartLink.target = "_blank";
+                        instacartLink.className = "bg-amber-500 hover:bg-amber-600 text-zinc-950 px-2.5 py-1 rounded-lg text-[10px] font-bold transition shadow-xs";
+                        instacartLink.innerText = "Instacart 🥕";
+                        
+                        btnGroup.appendChild(walmartLink);
+                        btnGroup.appendChild(instacartLink);
+                        itemRow.appendChild(nameLabel);
+                        itemRow.appendChild(btnGroup);
+                        buttonGrid.appendChild(itemRow);
+                    });
+                }
+
+                incrementStreak();
+            } catch (err) {
+                console.error(err);
+                alert("An error occurred during multi-agent analysis routing.");
+            }
+        }
+
+        function renderMacroChart(p, c, f) {
+            const ctx = document.getElementById('macroChart').getContext('2d');
+            if (macroChartInstance) {
+                macroChartInstance.destroy();
+            }
+            macroChartInstance = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Protein (g)', 'Carbs (g)', 'Fats (g)'],
+                    datasets: [{
+                        data: [p, c, f],
+                        backgroundColor: ['#10b981', '#06b6d4', '#f59e0b'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        async function submitTrainingAsset(event) {
+            event.preventDefault();
+            const statusBox = document.getElementById('train-status');
+            statusBox.classList.remove('hidden');
+            statusBox.className = "text-[11px] font-bold mt-1 text-zinc-500";
+            statusBox.innerText = "Registering token signature reference...";
+
+            const formData = new FormData();
+            formData.append('ingredient_name', document.getElementById('train-name').value);
+            formData.append('train_image', document.getElementById('train-file').files[0]);
+
+            try {
+                const response = await fetch('/api/train', {
+                    method: 'POST',
+                    body: formData
+                });
+                const res = await response.json();
+                if(res.success) {
+                    statusBox.className = "text-[11px] font-bold mt-1 text-emerald-600";
+                    statusBox.innerText = `✨ Recognized asset mapped to "${res.registered_as}"!`;
+                    document.getElementById('training-form').reset();
+                } else {
+                    statusBox.className = "text-[11px] font-bold mt-1 text-rose-600";
+                    statusBox.innerText = "Registry error: " + res.error;
+                }
+            } catch (e) {
+                statusBox.className = "text-[11px] font-bold mt-1 text-rose-600";
+                statusBox.innerText = "Failed to establish a pipeline to verification nodes.";
+            }
+        }
+    </script>
+</body>
+</html>
